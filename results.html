@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CipherScout – Results</title>
+  <style>
+    body {
+      font-family: Arial,sans-serif;
+      text-align: center;
+      background-color: #203c8a;
+      color: white;
+      padding: 20px;
+    }
+    .container {
+      background: rgba(255,255,255,0.1);
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      display: inline-block;
+      width: 80%;
+      max-width: 600px;
+    }
+    button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      background: #ff9800;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    button:hover {
+      background: #e68900;
+    }
+    .vpn-lists {
+      margin-top: 15px;
+      text-align: left;
+    }
+    .vpn-lists li {
+      background-color: rgba(255, 255, 255, 0.2);
+      margin: 10px 0;
+      padding: 12px 16px;
+      border-radius: 8px;
+      box-shadow: 1px 1px 8px rgba(0,0,0,0.1);
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>VPN Security Checker – Result</h1>
+
+    <p><strong>Your IP Address: </strong><span id="ip">loading...</span></p>
+    <p><strong>Location: </strong><span id="location">loading...</span></p>
+    <p><strong>IPv6 Detection: </strong><span id="ipv6">loading...</span></p>
+    <p><strong>User-Agent: </strong><span id="userAgent">loading...</span></p>
+    <p><strong>WebRTC Leak Test: </strong><span id="webrtc">loading...</span></p>
+
+    <h3>Recommended VPNs:</h3>
+    <ul class="vpn-lists">
+      <li><strong>NordVPN</strong> – 🔐 Top-tier encryption & blazing-fast servers for complete privacy.</li>
+      <li><strong>ExpressVPN</strong> – 🎬 Best for streaming with access to global content in HD.</li>
+      <li><strong>Surfshark</strong> – 💸 Budget-friendly with unlimited device connections.</li>
+      <li><strong>CyberGhost</strong> – 🧑‍💻 Perfect for beginners with user-friendly interface & 1-click protection.</li>
+    </ul>
+  </div>
+
+  <script>
+    // 1. Get IP and Location
+    fetch("https://ipapi.co/json/")
+      .then(res => res.json())
+      .then(data => {
+        document.getElementById("ip").innerText = data.ip || "Unavailable";
+        document.getElementById("location").innerText = `${data.city}, ${data.region}, ${data.country_name}`;
+      })
+      .catch(() => {
+        document.getElementById("ip").innerText = "Error";
+        document.getElementById("location").innerText = "Error";
+      });
+
+    // 2. IPv6 Detection
+    fetch("https:// a904c694c05102f30.awsglobalaccelerator.com")
+      .then(res => res.json())
+      .then(data => {
+        if (data.ip.includes(":")) 
+        {
+          document.getElementById("ipv6").innerText = "IPv6 Detected";
+        } else 
+        {
+          document.getElementById("ipv6").innerText = "No IPv6 Detected";
+        }
+      })
+      .catch(() => {
+        document.getElementById("ipv6").innerText = "Error";
+      });
+
+    // 3. User-Agent
+    document.getElementById("userAgent").innerText = navigator.userAgent;
+
+    // 4. WebRTC Leak Detection
+    let rtc = new RTCPeerConnection({ iceServers: [] });
+    rtc.createDataChannel("");
+    rtc.createOffer().then(o => rtc.setLocalDescription(o));
+    rtc.onicecandidate = event => {
+      if (event && event.candidate && event.candidate.candidate) {
+        document.getElementById("webrtc").innerText = "⚠️ Possible Leak Detected";
+      } else {
+        document.getElementById("webrtc").innerText = "✅ No Leak Detected";
+      }
+    };
+  </script>
+</body>
+</html>
